@@ -2,7 +2,7 @@
 """
 Dashboard Gerencial – Análisis de Tiempos RI → OC
 La Calera II CPF2 | Especialidades: Instrumentación (IN) y Electricidad (EL)
-Fuente: Plan de Suministros (231026, Rev19) – hojas Cuadro resumen, Suministros críticos,
+Fuente: Plan de Suministros (301126, Rev23) – hojas Cuadro resumen, Suministros críticos,
         RI y OC x mes.
 Objetivo: Cuantificar el tiempo entre emisión de RI y colocación efectiva de OC,
           identificar dónde se concentran las demoras del circuito de suministros.
@@ -21,12 +21,12 @@ def _find_plan(tag):
     hits = [f for f in _glob.glob(os.path.join(SCRIPT_DIR, '..', 'info_suministros', '*.xlsx'))
             if f'({tag})' in os.path.basename(f)]
     return hits[0] if hits else None
-PLAN_FILE     = _find_plan('231026')
-PLAN_FILE_OLD = _find_plan('180926')
-OUT_XLSX   = os.path.join(SCRIPT_DIR, 'Dashboard_RI_OC_IN_EL_LaCalera_II_Rev19_231026.xlsx')
-TODAY      = date(2026, 10, 23)
+PLAN_FILE     = _find_plan('301126')
+PLAN_FILE_OLD = _find_plan('231026')
+OUT_XLSX   = os.path.join(SCRIPT_DIR, 'Dashboard_RI_OC_IN_EL_LaCalera_II_Rev23_301126.xlsx')
+TODAY      = date(2026, 11, 30)
 RFSU       = date(2027, 2, 3)
-VERSION    = 'Rev19 · 231026'
+VERSION    = 'Rev23 · 301126'
 
 # ── Paleta gerencial ─────────────────────────────────────────────────────────
 C = {
@@ -55,50 +55,50 @@ def dias(d1, d2):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# DATOS (extraídos y verificados del Plan de Suministros 231026 · Rev19)
+# DATOS (extraídos y verificados del Plan de Suministros 301126 · Rev23)
 # ═══════════════════════════════════════════════════════════════════════════
 
-# Pipeline actual por especialidad (hoja "Cuadro resumen" – plan 231026)
+# Pipeline actual por especialidad (hoja "Cuadro resumen" – plan 301126)
 #   cant_ri, emitidas(en gestión), solped, ofertas, at, oc
 PIPELINE = {
-    'EL': {'nombre': 'ELECTRICIDAD',     'cant_ri': 19, 'emitidas': 18,
-           'solped': 0, 'ofertas': 1, 'at': 5, 'oc': 12},
-    'IN': {'nombre': 'INSTRUMENTACIÓN',  'cant_ri': 50, 'emitidas': 49,
-           'solped': 0, 'ofertas': 1, 'at': 14, 'oc': 34},
+    'EL': {'nombre': 'ELECTRICIDAD',     'cant_ri': 19, 'emitidas': 19,
+           'solped': 0, 'ofertas': 1, 'at': 1, 'oc': 17},
+    'IN': {'nombre': 'INSTRUMENTACIÓN',  'cant_ri': 50, 'emitidas': 50,
+           'solped': 0, 'ofertas': 0, 'at': 10, 'oc': 40},
 }
 
-# Pipeline del corte anterior publicado (plan 180926) – comparativa
+# Pipeline del corte anterior publicado (plan 231026) – comparativa
 PIPELINE_OLD = {
-    'EL': {'emitidas': 18, 'solped': 0, 'ofertas': 1, 'at': 6, 'oc': 11},
-    'IN': {'emitidas': 48, 'solped': 0, 'ofertas': 0, 'at': 23, 'oc': 25},
+    'EL': {'emitidas': 18, 'solped': 0, 'ofertas': 1, 'at': 5, 'oc': 12},
+    'IN': {'emitidas': 49, 'solped': 0, 'ofertas': 1, 'at': 14, 'oc': 34},
 }
 
 # Evolución (Cuadro resumen) – IN+EL por etapa
-#   cortes: 180926 → 250926 → 091026 → 161026 → 231026
-TREND_CORTES = ['18/09', '25/09', '09/10', '16/10', '23/10']
+#   cortes: 231026 → 091126 → 161126 → 231126 → 301126
+TREND_CORTES = ['23/10', '09/11', '16/11', '23/11', '30/11']
 TREND = {
-    'EL': {'solped':   [0, 0, 0, 0, 0],
-           'ofertas':  [1, 1, 1, 1, 1],
-           'at':       [6, 6, 6, 6, 5],
-           'oc':       [11, 11, 11, 11, 12],
-           'emitidas': [18, 18, 18, 18, 18]},
-    'IN': {'solped':   [0, 0, 0, 1, 0],
-           'ofertas':  [0, 0, 0, 0, 1],
-           'at':       [23, 23, 19, 19, 14],
-           'oc':       [25, 25, 29, 29, 34],
-           'emitidas': [48, 48, 48, 49, 49]},
+    'EL': {'solped':   [0, 0, 1, 1, 0],
+           'ofertas':  [1, 0, 0, 0, 1],
+           'at':       [5, 5, 5, 4, 1],
+           'oc':       [12, 13, 13, 14, 17],
+           'emitidas': [18, 18, 19, 19, 19]},
+    'IN': {'solped':   [0, 0, 0, 0, 0],
+           'ofertas':  [1, 1, 1, 0, 0],
+           'at':       [14, 14, 13, 11, 10],
+           'oc':       [34, 35, 36, 39, 40],
+           'emitidas': [49, 50, 50, 50, 50]},
 }
 
-# Ítems críticos con cadena RI→OC (hoja "Suministros críticos" – plan 231026)
+# Ítems críticos con cadena RI→OC (hoja "Suministros críticos" – plan 301126)
 # fechas: ri, solped, recof, at_cierre, necoc, oc_kom (None=no alcanzado)
 CRITICOS = [
     # esp, criticidad, descripcion, ri, solped, recof, at_cierre, necoc, oc_kom, oc_num, proveedor, estado
     ('EL','HITO 2','Shelter Eléctrico SE#4 c/equipamiento',
      date(2026,1,9), date(2026,1,21), date(2026,2,9), date(2026,3,13), date(2026,5,20), date(2026,5,18),
-     '4508944971','ABB','OC COLOCADA – KOM 18/5 – 129 d RI→OC. Adjudicado FE 24/4/27. Certificado n°2 emitido'),
+     '4508944971','ABB','OC COLOCADA – 129 d RI→OC. FE 24/4/27. Certif. n°2. FAT planificada desde el 30/11'),
     ('EL','HITO 2','Shelter Eléctrico SE#3 c/equipamiento',
      date(2026,1,9), date(2026,1,21), date(2026,2,9), date(2026,3,13), date(2026,5,20), date(2026,5,18),
-     '4508944973','ABB','OC COLOCADA – FE 15/5/27. En FABRICACIÓN: certificación de acopio (Bottino); inspecciones de fabricación desde 26/10; asistencia en Brasil 19/11–11/12'),
+     '4508944973','ABB','OC COLOCADA – FE 15/5/27. En FABRICACIÓN: inspección en Brasil 30/11–19/12; FAT hasta 23/12 (sin impacto en la entrega final)'),
     ('EL','LLI','Sistema PMS (Power Management System)',
      date(2026,1,9), date(2026,1,21), date(2026,2,9), date(2026,3,13), date(2026,5,29), date(2026,5,22),
      '4508945953','ABB','OC COLOCADA – 133 d RI→OC. 100% de materiales; fabricación iniciada 9/10 (50 d). FAT 25/1/27 (Bs. As.)'),
@@ -107,16 +107,16 @@ CRITICOS = [
      '4509023773','Inauco','OC (materiales) EMITIDA 4509023773 (23/07) – 170 d RI→OC. LD codificada, PIE emitido. MC/PL/Layout en revisión por AESA. Crono mantiene la FE'),
     ('IN','LLI','Sistema de Seguridad SIS',
      date(2026,2,3), date(2026,2,19), date(2026,3,11), date(2026,6,5), date(2026,6,21), date(2026,7,3),
-     '4509010341','HIMA','OC EMITIDA 4509010341 (03/07) – 150 d RI→OC. KOM 14/8. FE 15/12/26 DAP Ezeiza (nacionaliza AESA). Documentación crítica enviada'),
+     '4509010341','HIMA','OC EMITIDA 4509010341 (03/07) – 150 d RI→OC. KOM 14/8. FAT REALIZADA. FE 15/12/26 DAP Ezeiza (nacionaliza AESA)'),
     ('IN','LLI','Válvulas de Control y Autorreguladoras',
      date(2026,4,23), date(2026,5,5), date(2026,5,21), None, date(2026,7,26), None,
-     '','GE Oil & Gas','ADJUDICADAS (válvulas de control) a GE Oil & Gas – FE 9/2/27. OC en gestión. Autorreguladoras: legajo en aprobación. Resuelto el último crítico sin adjudicar. 183 d'),
+     '','GE Oil & Gas','ADJUDICADAS (válvulas de control) a GE Oil & Gas – FE 9/2/27. OC en gestión. Autorreguladoras: legajo en aprobación (pendiente por cambio de HD). 221 d'),
     ('IN','MONTO','Cables de Instrumentación',
      date(2026,5,15), date(2026,5,30), date(2026,6,23), date(2026,8,12), date(2026,10,21), date(2026,8,27),
      '4509060019','—','OC COLOCADA 4509060019 (27/08) – 104 d RI→OC. Materiales en stock ENTREGADOS. 2da instancia: 29.000 m en licitación'),
     ('EL','MONTO','Cables Eléctricos',
      date(2026,6,11), date(2026,7,1), date(2026,7,22), date(2026,8,4), date(2026,11,18), date(2026,8,23),
-     '4509059424','Marlew','OC COLOCADA 4509059424 (23/08) a Marlew – 73 d RI→OC. Materiales en stock ENTREGADOS. Rev.1 (5 km) adjudicada a Marlew'),
+     '4509059424','Marlew','OC COLOCADA 4509059424 (23/08) a Marlew – 73 d RI→OC. Materiales ENTREGADOS. Rev.1 (5 km) a Marlew; Rev.2 (13 km) EMITIDA'),
 ]
 
 # Demora promedio por segmento (cadena completa de los 3 adjudicados ABB)
@@ -148,7 +148,7 @@ def build_resumen(wb):
     ws.merge_cells('B3:M3')
     s = ws['B3']
     s.value = (f'Especialidades: Instrumentación (IN) y Electricidad (EL)   ·   '
-               f'Fuente: Plan 231026 (Rev19)   ·   Corte: 23/10/2026   ·   Evolución 4 sem (18/09→23/10)   ·   RFSU: 03/02/2027')
+               f'Fuente: Plan 301126 (Rev23)   ·   Corte: 30/11/2026   ·   Evolución 4 sem (23/10→30/11)   ·   RFSU: 03/02/2027')
     s.fill = F(C['azul_m']); s.font = ft(False, C['blanco'], 10)
     s.alignment = al('center'); ws.row_dimensions[3].height = 20
 
@@ -241,23 +241,21 @@ def build_resumen(wb):
     r += 1
 
     hallazgos = [
-        ('[+]', 'HITO – Válvulas de Control ADJUDICADAS a GE Oil & Gas (FE 9/2/27)',
-         'Se resuelve el ULTIMO item critico que quedaba sin adjudicar: las valvulas de control se adjudicaron a GE Oil & Gas, '
-         'con fecha de entrega 9/2/27; la OC esta en gestion. Las valvulas autorreguladoras quedan con el legajo en aprobacion. '
-         'Con esto, los 7 items criticos IN/EL estan todos adjudicados / con OC.'),
-        ('[+]', 'ACUMULADO 4 SEMANAS (18/09 → 23/10): OCs IN+EL 36 → 46 (+10)',
-         'En el periodo sin reportar: OCs IN+EL 36 → 46 (Instrumentacion 25 → 34, Electricidad 11 → 12). '
-         'AT IN 23 → 14 (los items avanzaron a OC). En gestion 66 → 67; sin emitir 3 → 2. '
-         '46 de las 69 RIs IN+EL ya tienen OC (67%). El grueso de OCs se coloco en las semanas del 09/10 y 23/10.'),
-        ('[i]', 'FABRICACIÓN EN MARCHA en los adjudicados',
-         'PMS (ABB): 100% de materiales; fabricacion iniciada el 9/10 (50 dias), FAT 25/1/27 (Bs. As.). '
-         'SIS (HIMA): FE 15/12/26 DAP Ezeiza, nacionaliza AESA; documentacion critica enviada. '
-         'PCS (Inauco): LD codificada, PIE emitido, MC/PL/Layout en revision por AESA; el cronograma mantiene la FE. '
-         'SE#4/SE#3 (ABB): certificacion de acopio (Bottino) e inspecciones de fabricacion desde el 26/10 (asistencia en Brasil 19/11–11/12).'),
-        ('[i]', 'CABLES – materiales de 1ra instancia entregados · 2da instancia en gestión',
-         'Cables Instrumentacion y Electricos: los materiales en stock de la 1ra instancia fueron ENTREGADOS. '
-         'Cables Electricos: la Rev.1 (5 km) fue adjudicada a Marlew. '
-         'Cables Instrumentacion: continua la 2da instancia (29.000 m) en licitacion. Obra los requiere para diciembre-26.'),
+        ('[+]', 'ACUMULADO 4 SEMANAS (23/10 → 30/11): OCs IN+EL 46 → 57 (+11)',
+         'Noviembre fuerte en adjudicaciones: OCs IN+EL 46 → 57 (Instrumentacion 34 → 40, Electricidad 12 → 17). '
+         'AT IN 14 → 10 y EL 5 → 1 (los items avanzaron a OC). 57 de las 69 RIs IN+EL ya tienen OC (83%).'),
+        ('[+]', 'TODAS LAS RIs EMITIDAS – sin emitir 0 · en gestión 69/69',
+         'Se completo la emision de requisiciones: RIs sin emitir 2 → 0, en gestion 67 → 69 (EL 18→19, IN 49→50). '
+         'El circuito ya no tiene RIs pendientes de emitir; el foco esta en cerrar las OCs restantes (EL 1 en peticion/1 en AT; IN 10 en AT) y el seguimiento de fabricacion.'),
+        ('[+]', 'FABRICACIÓN / FAT en marcha en los adjudicados',
+         'SIS (HIMA): FAT REALIZADA; FE 15/12/26 DAP Ezeiza (nacionaliza AESA). '
+         'PMS (ABB): fabricacion en curso, FAT 25/1/27 (Bs. As.). '
+         'SE#4 (ABB): FAT planificada desde el 30/11. SE#3 (ABB): inspeccion en Brasil 30/11–19/12, FAT hasta 23/12 (sin impacto en la entrega final). '
+         'PCS (Inauco): documentacion en carga; el cronograma mantiene la FE.'),
+        ('[i]', 'Válvulas adjudicadas · Cables con Rev.2 emitida',
+         'Valvulas de control: adjudicadas a GE Oil & Gas (FE 9/2/27), OC en gestion; autorreguladoras con legajo en aprobacion (pendiente por cambio de HD). '
+         'Cables Electricos: materiales de 1ra instancia entregados; Rev.1 (5 km) a Marlew y Rev.2 (13 km) EMITIDA. '
+         'Cables Instrumentacion: materiales entregados; 2da instancia (29.000 m) en licitacion. Obra los requiere para diciembre-26.'),
     ]
     for icon, titulo, texto in hallazgos:
         ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=2)
@@ -274,7 +272,7 @@ def build_resumen(wb):
     # ── EVOLUCIÓN (Cuadro resumen) ───────────────────────────────────────────
     r += 1
     ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=8)
-    th = ws.cell(r, 2, 'EVOLUCIÓN 18/09 → 23/10 – PIPELINE POR ESPECIALIDAD (Cuadro resumen)')
+    th = ws.cell(r, 2, 'EVOLUCIÓN 23/10 → 30/11 – PIPELINE POR ESPECIALIDAD (Cuadro resumen)')
     th.fill = F(C['azul_m']); th.font = ft(True, C['blanco'], 12)
     th.alignment = al('center'); ws.row_dimensions[r].height = 22
     r += 1
@@ -318,17 +316,17 @@ def build_resumen(wb):
     def t_ini(k): return TREND['EL'][k][0] + TREND['IN'][k][0]
     def t_fin(k): return TREND['EL'][k][-1] + TREND['IN'][k][-1]
     preguntas = [
-        ('Período 18/09 → 23/10 (4 semanas)',
-         '+10 OCs IN+EL (36→46): Instrumentación 25→34, Electricidad 11→12. AT IN 23→14. En gestión 66→67; sin emitir 3→2. '
-         'HITO: Válvulas de control adjudicadas a GE Oil & Gas (FE 9/2/27) – último crítico resuelto.'),
+        ('Período 23/10 → 30/11 (4 semanas, noviembre)',
+         '+11 OCs IN+EL (46→57): Instrumentación 34→40, Electricidad 12→17. AT IN 14→10, EL 5→1. '
+         'TODAS las RIs emitidas: en gestión 67→69, sin emitir 2→0.'),
         ('OCs colocadas en el período (IN+EL)',
-         f'{t_ini("oc")} → {t_fin("oc")}: +{t_fin("oc")-t_ini("oc")} OCs entre 18/09 y 23/10 '
-         f'(IN 25→34, EL 11→12). Total OCs colocadas IN+EL: {t_fin("oc")} (67% de las 69 RIs). '
+         f'{t_ini("oc")} → {t_fin("oc")}: +{t_fin("oc")-t_ini("oc")} OCs entre 23/10 y 30/11 '
+         f'(IN 34→40, EL 12→17). Total OCs colocadas IN+EL: {t_fin("oc")} (83% de las 69 RIs). '
          f'Los 7 ítems críticos ya están adjudicados / con OC.'),
-        ('Foco actual – seguimiento de fabricación',
-         'Resuelta la adjudicación de válvulas, el foco pasa al SEGUIMIENTO DE FABRICACIÓN y entregas: '
-         'PMS (fab. desde 9/10, FAT 25/1/27), SIS (FE 15/12/26 Ezeiza), PCS (crono mantiene FE), shelters (inspecciones desde 26/10). '
-         'Cables: materiales de 1ra instancia entregados; 2da instancia (29.000 m IN) en licitación.'),
+        ('Foco actual – seguimiento de fabricación y entregas',
+         'El foco está en el SEGUIMIENTO DE FABRICACIÓN/FAT y cierre de OCs restantes: '
+         'SIS (FAT realizada, FE 15/12/26 Ezeiza), PMS (FAT 25/1/27), shelters SE#4/SE#3 (FAT/inspecciones 30/11–23/12), PCS (crono mantiene FE). '
+         'Válvulas adjudicadas (OC en gestión). Cables: Rev.2 EL (13 km) emitida; 2da instancia IN (29.000 m) en licitación.'),
     ]
     for titulo, texto in preguntas:
         ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=3)
@@ -446,7 +444,7 @@ def build_analisis(wb):
     # nota
     r += 1
     ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=13)
-    n = ws.cell(r, 2, '(*) Para ítems sin OC, el valor es la cantidad de días transcurridos desde la RI hasta el corte (23/10/26), sin orden de compra colocada todavía.')
+    n = ws.cell(r, 2, '(*) Para ítems sin OC, el valor es la cantidad de días transcurridos desde la RI hasta el corte (30/11/26), sin orden de compra colocada todavía.')
     n.font = ft(False, C['gris'], 8); n.alignment = al('left'); ws.row_dimensions[r].height = 16
 
     # ── Tabla auxiliar para gráfico días RI→OC ───────────────────────────────
@@ -566,9 +564,9 @@ def build_segmentos(wb):
     ws.row_dimensions[r].height = 20
     r += 1
     notas = [
-        ('Fuente', 'Plan de Suministros – La Calera II (231026).xlsx · Rev19'),
+        ('Fuente', 'Plan de Suministros – La Calera II (301126).xlsx · Rev23'),
         ('Hojas usadas', 'Cuadro resumen (pipeline) · Suministros críticos (cadena por ítem) · RI y OC x mes.'),
-        ('Fecha de corte', '23/10/2026 (evolución: 18/09 · 25/09 · 09/10 · 16/10 · 23/10)'),
+        ('Fecha de corte', '30/11/2026 (evolución: 23/10 · 09/11 · 16/11 · 23/11 · 30/11)'),
         ('Universo', 'IN: 48 RIs · EL: 20 RIs (total 68). Cadena RI→OC detallada disponible para los 8 ítems críticos.'),
         ('Definición OC efectiva', 'Para paquetes adjudicados sin fecha formal de OC, se usa la fecha KOM como hito de OC efectiva.'),
         ('Días en gestión', 'Para ítems sin OC: días entre RI y fecha de corte (proceso aún abierto).'),

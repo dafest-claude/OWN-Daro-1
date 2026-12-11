@@ -12,7 +12,7 @@ from matplotlib.patches import FancyBboxPatch, Rectangle
 import matplotlib.font_manager as fm
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-OUT_PNG = os.path.join(SCRIPT_DIR, 'Infografico_RI_OC_IN_EL_LaCalera_II_Rev19_231026.png')
+OUT_PNG = os.path.join(SCRIPT_DIR, 'Infografico_RI_OC_IN_EL_LaCalera_II_Rev23_301126.png')
 
 # Paleta
 AZUL='#1F3864'; AZUL_M='#2F5496'; VERDE='#2E6B2E'; NARANJA='#9C4500'
@@ -31,14 +31,14 @@ axT.add_patch(Rectangle((0,0),1,1, transform=axT.transAxes, color=AZUL))
 axT.text(0.015, 0.62, 'ANÁLISIS DE TIEMPOS  RI → ORDEN DE COMPRA',
          color='white', fontsize=23, fontweight='bold', va='center')
 axT.text(0.015, 0.22, 'La Calera II CPF2  ·  Instrumentación (IN) y Electricidad (EL)  ·  '
-                      'Plan 231026 (Rev19)  ·  corte 23/10/2026  ·  evolución 4 sem (18/09→23/10)',
+                      'Plan 301126 (Rev23)  ·  corte 30/11/2026  ·  evolución 4 sem (23/10→30/11)',
          color='#D6E4F0', fontsize=11, va='center')
 
 # ── KPIs ─────────────────────────────────────────────────────────────────────
 kpis = [('69','RIs TOTALES\nIN + EL', AZUL, '='),
-        ('46','OCs\nCOLOCADAS', VERDE, '+10'),
-        ('67','EN GESTIÓN\nDE COMPRA', NARANJA, '+1'),
-        ('2','RIs SIN\nEMITIR', '#7030A0', '-1')]
+        ('57','OCs\nCOLOCADAS', VERDE, '+11'),
+        ('69','EN GESTIÓN\nDE COMPRA', NARANJA, '+2'),
+        ('0','RIs SIN\nEMITIR', '#7030A0', '-2')]
 for i,(num,lbl,col,delta) in enumerate(kpis):
     ax = fig.add_subplot(gs[11:24, i*25+1:i*25+23]); ax.axis('off')
     box = FancyBboxPatch((0.02,0.05),0.96,0.9, boxstyle='round,pad=0.02,rounding_size=0.06',
@@ -54,16 +54,16 @@ for i,(num,lbl,col,delta) in enumerate(kpis):
 
 # ── Novedades: semana 17/07 → 24/07 ──────────────────────────────────────────
 axN = fig.add_subplot(gs[24:28, 1:99]); axN.axis('off')
-axN.text(0.0,0.5,'4 SEMANAS 18/09→23/10:', fontsize=10.5, fontweight='bold', color=AZUL,
+axN.text(0.0,0.5,'4 SEMANAS 23/10→30/11:', fontsize=10.5, fontweight='bold', color=AZUL,
          transform=axN.transAxes, va='center')
-axN.text(0.185,0.5,'VÁLVULAS adjudicadas a GE Oil & Gas (FE 9/2/27) – último crítico resuelto   ·   '
-                   'OCs IN+EL 36→46 (+10)   ·   fabricación en marcha (PMS, SIS, PCS, shelters)',
+axN.text(0.185,0.5,'OCs IN+EL 46→57 (+11)   ·   TODAS las RIs emitidas (sin emitir 0)   ·   '
+                   'SIS FAT realizada; shelters/PMS en FAT   ·   Cables EL Rev.2 (13 km) emitida',
          fontsize=10, color=GRIS, transform=axN.transAxes, va='center')
 
 # ── Embudo pipeline por especialidad ─────────────────────────────────────────
 axP = fig.add_subplot(gs[29:62, 1:48])
 etapas = ['En\nSOLPED','Petición\nOfertas','Análisis\nTécnico','Con OC']
-el = [0,1,5,12]; inn = [0,1,14,34]
+el = [0,1,1,17]; inn = [0,0,10,40]
 x = range(len(etapas)); w=0.38
 b1=axP.bar([i-w/2 for i in x], el, w, label='ELECTRICIDAD (19 RIs)', color=VERDE)
 b2=axP.bar([i+w/2 for i in x], inn, w, label='INSTRUMENTACIÓN (48 RIs)', color=NARANJA)
@@ -77,10 +77,10 @@ for bars in (b1,b2):
         if h > 0:
             axP.text(b.get_x()+b.get_width()/2, h+0.3, str(int(h)), ha='center', fontsize=9, fontweight='bold')
 # resaltar cuello de botella AT en IN
-axP.annotate('La mayoría ya con OC', xy=(3.19,34), xytext=(1.9,37),
+axP.annotate('57 de 69 RIs ya con OC', xy=(3.19,40), xytext=(1.7,43),
              fontsize=10, fontweight='bold', color=VERDE_OK,
              arrowprops=dict(arrowstyle='->', color=VERDE_OK, lw=2))
-axP.set_ylim(0,40); axP.spines['top'].set_visible(False); axP.spines['right'].set_visible(False)
+axP.set_ylim(0,48); axP.spines['top'].set_visible(False); axP.spines['right'].set_visible(False)
 
 # ── Descomposición de la demora (segmentos) ──────────────────────────────────
 axS = fig.add_subplot(gs[29:62, 53:99])
@@ -109,11 +109,11 @@ axI.text(0.0,1.02,'Ítems críticos – tiempo RI → OC', fontsize=13, fontweig
 items = [
     ('EL','Shelter SE#4 / SE#3 (ABB)','09/01','18/05 (OC)','129 d','OC · FABRICAND.', VERDE_OK),
     ('EL','Sistema PMS (ABB)','09/01','22/05 (OC)','133 d','OC COLOCADA', VERDE_OK),
-    ('IN','Sistema Seguridad SIS','03/02','03/07 (OC)','150 d','OC · KOM 14/8', VERDE_OK),
+    ('IN','Sistema Seguridad SIS','03/02','03/07 (OC)','150 d','OC · FAT OK', VERDE_OK),
     ('IN','Sistema Control PCS','03/02','23/07 (OC mat.)','170 d','OC EMITIDA', VERDE_OK),
     ('EL','Cables Eléctricos','11/06','23/08 (OC Marlew)','73 d','OC COLOCADA', VERDE_OK),
     ('IN','Cables Instrumentación','15/05','27/08 (OC)','104 d','OC · 2da inst.', VERDE_OK),
-    ('IN','Válvulas Control','23/04','adj. GE (FE 9/2)','183 d*','ADJUDICADA', AMBAR),
+    ('IN','Válvulas Control','23/04','adj. GE (FE 9/2)','221 d*','ADJUDICADA', AMBAR),
 ]
 cols_x = [0.0, 0.07, 0.42, 0.55, 0.71, 0.81, 0.99]
 hdrs = ['Esp','Suministro','RI','OC efectiva','RI→OC','Estado']
@@ -138,7 +138,7 @@ for r,(esp,desc,ri,oc,d,est,ecol) in enumerate(items):
                   facecolor=ecol, edgecolor='none'))
     axI.text(cols_x[5]+0.079, yy, est, fontsize=8.5, fontweight='bold', color='white',
              ha='center', transform=axI.transAxes, va='center')
-axI.text(0.0,-0.04,'(*) al corte 23/10/26. +10 OCs en 4 semanas (IN+EL 36→46; 67% de las 69 RIs). Los 7 críticos ya adjudicados/con OC. Válvulas: adjudicadas a GE (OC en gestión).  '
+axI.text(0.0,-0.04,'(*) al corte 30/11/26. +11 OCs en 4 semanas (IN+EL 46→57; 83% de las 69 RIs). Todas las RIs emitidas. Los 7 críticos adjudicados/con OC; fabricación/FAT en marcha.  '
                    'OC efectiva = KOM/emisión en adjudicados.',
          fontsize=8.5, style='italic', color=GRIS, transform=axI.transAxes)
 
