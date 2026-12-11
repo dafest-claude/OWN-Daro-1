@@ -24,7 +24,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PLANS_DIR  = os.path.join(SCRIPT_DIR, '..', 'info_suministros')
 
 # ── Revisión de la APP (nombre + fecha) ──────────────────────────────────────
-APP_REV   = 'Rev12'
+APP_REV   = 'Rev13'
 GEN_DATE  = date(2026, 11, 30)         # fecha de generación de esta revisión
 OUT_HTML  = os.path.join(SCRIPT_DIR,
             f'App_Suministros_IN_EL_LaCalera_II_{APP_REV}_{GEN_DATE.strftime("%d%m%y")}.html')
@@ -115,6 +115,64 @@ def read_criticos(wb, cut_date):
     return items
 
 
+# Equipos de potencia EL que están en el plan (hojas RFSU/REM/LD/crono) pero NO en
+# "Suministros críticos". Se incorporan al análisis a pedido (Rev13 app). Las celdas de
+# OC de estos ítems en la hoja RFSU están cargadas de forma heterogénea (fechas y texto),
+# por lo que se usan las fechas REALES verificadas del master (plan 301126) y se aplican a
+# TODOS los cortes con compuerta por fecha, de modo que cada ítem emerge con su estado
+# histórico real en cada corte (PENDIENTE -> RI EMITIDA -> EN SOLPED -> EN AT -> OC).
+POWER_EQUIP = [
+    # desc, crit, RI, SOLPED, RecOf, OC real, N° OC, proveedor, P0, nota de identidad
+    ('Transformadores de Potencia (secos y en aceite)', 'HITO 2',
+     date(2026,4,10), date(2026,4,21), date(2026,4,30), date(2026,7,8),
+     '4509019082', 'C.A.T. (Cía. Argentina de Transformadores)', '~251 kUSD',
+     'Transformadores secos (EL-RI-001) + en aceite (EL-RI-008). Equipo de potencia EL incorporado al análisis.'),
+    ('Generador de Emergencia', 'HITO 2',
+     date(2026,4,30), date(2026,5,12), date(2026,6,18), date(2026,11,24),
+     '4509156558', 'TCL', '412 kUSD',
+     'Generador de emergencia (EL-RI-003). Equipo de potencia EL incorporado al análisis.'),
+    ('Equip. de Maniobra MT – seccionadores y reconectadores (accesorios de paro)', 'HITO 2',
+     date(2026,5,15), date(2026,5,30), date(2026,7,2), date(2026,11,30),
+     '4509157051 / 157636', 'Lago / ABB', '228 kUSD',
+     'Equipamiento de maniobra MT intemperie – seccionadores y reconectadores para el paro (EL-RI-002). Incorporado al análisis.'),
+]
+
+def read_power_equipment(wb, cut_date):
+    """Equipos de potencia EL con fechas verificadas, con compuerta por fecha de corte."""
+    if not cut_date:
+        return []
+    def g(d):  # sólo hitos ya ocurridos al corte
+        return d if (d and d <= cut_date) else None
+    items = []
+    for desc, crit, ri_f, solp_f, recof_f, oc_f, oc_n, prov, p0, nota in POWER_EQUIP:
+        ri = g(ri_f); solped = g(solp_f); recof = g(recof_f); ocreal = g(oc_f)
+        has_oc = ocreal is not None
+        if has_oc:
+            estado = 'OC'
+            dias = (ocreal - ri_f).days
+            status = f'Adjudicado a {prov}. OC {oc_n} ({dmy(ocreal)}). {dias} d RI→OC. P0 {p0}. {nota}'
+        else:
+            dias = (cut_date - ri).days if ri else None
+            if recof:    estado = 'EN AT'       # ofertas recibidas, en análisis técnico
+            elif solped: estado = 'EN SOLPED'
+            elif ri:     estado = 'RI EMITIDA'
+            else:        estado = 'PENDIENTE'
+            etapa = {'EN AT':'en análisis técnico (ofertas recibidas)',
+                     'EN SOLPED':'SOLPED liberada, en gestión de ofertas',
+                     'RI EMITIDA':'RI emitida, en gestión',
+                     'PENDIENTE':'RI pendiente de emisión'}[estado]
+            status = f'{nota} Al corte: {etapa}.'
+        items.append({
+            'esp': 'EL', 'crit': crit, 'desc': desc,
+            'ri': dmy(ri), 'solped': dmy(solped), 'recof': dmy(recof),
+            'at': '', 'necoc': '',
+            'oc_eff': dmy(ocreal) if has_oc else '', 'oc_n': oc_n if has_oc else '',
+            'prov': prov if has_oc else '', 'dias': dias, 'estado': estado,
+            'status': status[:600],
+        })
+    return items
+
+
 def build_cut(fpath):
     b = os.path.basename(fpath)
     m = re.search(r'\((\d{6})\)', b)
@@ -124,6 +182,10 @@ def build_cut(fpath):
     wb = openpyxl.load_workbook(fpath, data_only=True)
     pipe = read_pipeline(wb)
     crit = read_criticos(wb, cut_date)
+    try:
+        crit = crit + read_power_equipment(wb, cut_date)
+    except Exception as e:
+        print(f"      [aviso] equipos de potencia no leídos en {os.path.basename(fpath)}: {e}")
     wb.close()
 
     el = pipe.get('EL', {}); inn = pipe.get('IN', {})

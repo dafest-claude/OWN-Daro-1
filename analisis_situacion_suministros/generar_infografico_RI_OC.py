@@ -12,7 +12,7 @@ from matplotlib.patches import FancyBboxPatch, Rectangle
 import matplotlib.font_manager as fm
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-OUT_PNG = os.path.join(SCRIPT_DIR, 'Infografico_RI_OC_IN_EL_LaCalera_II_Rev23_301126.png')
+OUT_PNG = os.path.join(SCRIPT_DIR, 'Infografico_RI_OC_IN_EL_LaCalera_II_Rev24_301126.png')
 
 # Paleta
 AZUL='#1F3864'; AZUL_M='#2F5496'; VERDE='#2E6B2E'; NARANJA='#9C4500'
@@ -31,7 +31,7 @@ axT.add_patch(Rectangle((0,0),1,1, transform=axT.transAxes, color=AZUL))
 axT.text(0.015, 0.62, 'ANÁLISIS DE TIEMPOS  RI → ORDEN DE COMPRA',
          color='white', fontsize=23, fontweight='bold', va='center')
 axT.text(0.015, 0.22, 'La Calera II CPF2  ·  Instrumentación (IN) y Electricidad (EL)  ·  '
-                      'Plan 301126 (Rev23)  ·  corte 30/11/2026  ·  evolución 4 sem (23/10→30/11)',
+                      'Plan 301126 (Rev24)  ·  corte 30/11/2026  ·  evolución 4 sem (23/10→30/11)',
          color='#D6E4F0', fontsize=11, va='center')
 
 # ── KPIs ─────────────────────────────────────────────────────────────────────
@@ -107,40 +107,44 @@ axI = fig.add_subplot(gs[66:99, 1:99]); axI.axis('off')
 axI.text(0.0,1.02,'Ítems críticos – tiempo RI → OC', fontsize=13, fontweight='bold', color=AZUL,
          transform=axI.transAxes)
 items = [
-    ('EL','Shelter SE#4 / SE#3 (ABB)','09/01','18/05 (OC)','129 d','OC · FABRICAND.', VERDE_OK),
-    ('EL','Sistema PMS (ABB)','09/01','22/05 (OC)','133 d','OC COLOCADA', VERDE_OK),
+    ('EL','Shelter SE#4 / SE#3 (ABB)','09/01','18/05 (OC)','129 d','OC · FABRIC.', VERDE_OK),
+    ('EL','Sistema PMS (ABB)','09/01','22/05 (OC)','133 d','OC COLOC.', VERDE_OK),
     ('IN','Sistema Seguridad SIS','03/02','03/07 (OC)','150 d','OC · FAT OK', VERDE_OK),
     ('IN','Sistema Control PCS','03/02','23/07 (OC mat.)','170 d','OC EMITIDA', VERDE_OK),
-    ('EL','Cables Eléctricos','11/06','23/08 (OC Marlew)','73 d','OC COLOCADA', VERDE_OK),
+    ('EL','Cables Eléctricos','11/06','23/08 (OC Marlew)','73 d','OC COLOC.', VERDE_OK),
     ('IN','Cables Instrumentación','15/05','27/08 (OC)','104 d','OC · 2da inst.', VERDE_OK),
     ('IN','Válvulas Control','23/04','adj. GE (FE 9/2)','221 d*','ADJUDICADA', AMBAR),
+    ('EL','Transformadores (CAT)','10/04','08/07 (OC CAT)','89 d','OC COLOC.', VERDE_OK),
+    ('EL','Generador Emerg. (TCL)','30/04','24/11 (OC TCL)','208 d','OC · NOV-26', VERDE_OK),
+    ('EL','Maniobra MT seccion./reconect.','15/05','30/11 (Lago/ABB)','199 d','OC · NOV-26', VERDE_OK),
 ]
 cols_x = [0.0, 0.07, 0.42, 0.55, 0.71, 0.81, 0.99]
 hdrs = ['Esp','Suministro','RI','OC efectiva','RI→OC','Estado']
-y0=0.92
-axI.add_patch(Rectangle((0,y0-0.005),1,0.07, transform=axI.transAxes, color=GRIS))
+y0=0.94
+PITCH=0.084
+axI.add_patch(Rectangle((0,y0-0.005),1,0.058, transform=axI.transAxes, color=GRIS))
 for hx,h in zip(cols_x,hdrs):
-    axI.text(hx+0.005, y0+0.028, h, fontsize=10, fontweight='bold', color='white',
+    axI.text(hx+0.005, y0+0.024, h, fontsize=9.5, fontweight='bold', color='white',
              transform=axI.transAxes, va='center')
 for r,(esp,desc,ri,oc,d,est,ecol) in enumerate(items):
-    yy = y0-0.04-(r+1)*0.115
+    yy = y0-0.03-(r+1)*PITCH
     bg = VERDE_CL if esp=='EL' else NARANJA_CL
-    axI.add_patch(Rectangle((0,yy-0.045),1,0.095, transform=axI.transAxes, color=bg, alpha=0.5))
+    axI.add_patch(Rectangle((0,yy-0.038),1,0.076, transform=axI.transAxes, color=bg, alpha=0.5))
     espc = VERDE if esp=='EL' else NARANJA
-    axI.text(cols_x[0]+0.005, yy, esp, fontsize=10, fontweight='bold', color=espc, transform=axI.transAxes, va='center')
-    axI.text(cols_x[1]+0.005, yy, desc, fontsize=10, color=GRIS, transform=axI.transAxes, va='center')
-    axI.text(cols_x[2]+0.005, yy, ri, fontsize=10, color=GRIS, transform=axI.transAxes, va='center')
-    axI.text(cols_x[3]+0.005, yy, oc, fontsize=10, color=GRIS, transform=axI.transAxes, va='center')
-    axI.text(cols_x[4]+0.005, yy, d, fontsize=11, fontweight='bold', color=ecol, transform=axI.transAxes, va='center')
+    axI.text(cols_x[0]+0.005, yy, esp, fontsize=9, fontweight='bold', color=espc, transform=axI.transAxes, va='center')
+    axI.text(cols_x[1]+0.005, yy, desc, fontsize=9, color=GRIS, transform=axI.transAxes, va='center')
+    axI.text(cols_x[2]+0.005, yy, ri, fontsize=9, color=GRIS, transform=axI.transAxes, va='center')
+    axI.text(cols_x[3]+0.005, yy, oc, fontsize=9, color=GRIS, transform=axI.transAxes, va='center')
+    axI.text(cols_x[4]+0.005, yy, d, fontsize=10, fontweight='bold', color=ecol, transform=axI.transAxes, va='center')
     # badge estado
-    axI.add_patch(FancyBboxPatch((cols_x[5]-0.001, yy-0.028),0.16,0.056,
-                  boxstyle='round,pad=0.005,rounding_size=0.02', transform=axI.transAxes,
+    axI.add_patch(FancyBboxPatch((cols_x[5]-0.001, yy-0.024),0.16,0.048,
+                  boxstyle='round,pad=0.004,rounding_size=0.02', transform=axI.transAxes,
                   facecolor=ecol, edgecolor='none'))
-    axI.text(cols_x[5]+0.079, yy, est, fontsize=8.5, fontweight='bold', color='white',
+    axI.text(cols_x[5]+0.079, yy, est, fontsize=8, fontweight='bold', color='white',
              ha='center', transform=axI.transAxes, va='center')
-axI.text(0.0,-0.04,'(*) al corte 30/11/26. +11 OCs en 4 semanas (IN+EL 46→57; 83% de las 69 RIs). Todas las RIs emitidas. Los 7 críticos adjudicados/con OC; fabricación/FAT en marcha.  '
+axI.text(0.0,-0.03,'(*) al corte 30/11/26. +11 OCs en 4 semanas (IN+EL 46→57; 83% de las 69 RIs). Todas las RIs emitidas. 10 críticos (nuevos: Transformadores/CAT, Generador/TCL, Maniobra MT seccion.-reconect./Lago-ABB), todos con OC.  '
                    'OC efectiva = KOM/emisión en adjudicados.',
-         fontsize=8.5, style='italic', color=GRIS, transform=axI.transAxes)
+         fontsize=8, style='italic', color=GRIS, transform=axI.transAxes)
 
 plt.savefig(OUT_PNG, dpi=130, bbox_inches='tight', facecolor='white')
 print(f'OK -> {os.path.basename(OUT_PNG)}')

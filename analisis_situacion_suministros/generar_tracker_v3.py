@@ -37,10 +37,10 @@ PLAN_TREND    = [
     ('23/11', find_plan('231126')),
     ('30/11', find_plan('301126')),
 ]
-OUT_XLSX      = os.path.join(SCRIPT_DIR, 'Tracker_Suministros_IN_EL_LaCalera_II_Rev23_301126.xlsx')
+OUT_XLSX      = os.path.join(SCRIPT_DIR, 'Tracker_Suministros_IN_EL_LaCalera_II_Rev24_301126.xlsx')
 TODAY         = date(2026, 11, 30)
 RFSU          = date(2027, 2, 3)
-VERSION       = 'Rev23_301126'
+VERSION       = 'Rev24_301126'
 
 # ── Paleta ──────────────────────────────────────────────────────────────────
 C = {
@@ -195,6 +195,8 @@ EL_RI_NUMBER = {
     'TRANSFORMADORES SECOS':                 '5155-00-2300-IG-EL-RI-001 / RI-008',
     'GENERADOR DE EMERGENCIA':               '5155-00-2300-IG-EL-RI-003',
     'DUCTO DE BARRAS':                       '5155-00-2300-IG-EL-RI-002',
+    'Equipamiento de Maniobra':              '5155-00-2000-IG-EL-RI-002',
+    'Seccionadores':                         '5155-00-2000-IG-EL-RI-002',
     'CABLES ELÉCTRICOS':                     '5155-00-0000-IG-EL-RI-006',
 }
 
@@ -1088,7 +1090,7 @@ def build_cambios_semana(wb, sc_old, sc_new, trend=None):
     ws.merge_cells('A2:G2')
     s2 = ws['A2']
     s2.value = ('Especialidades: IN (Instrumentación & Control)  |  EL (Electricidad)  |  '
-                'Proyecto: La Calera II CPF2  |  Corte actual: 30/11/2026 (Rev23)')
+                'Proyecto: La Calera II CPF2  |  Corte actual: 30/11/2026 (Rev24)')
     s2.fill = F(C['subtitulo']); s2.font = ft(False, 'FFFFFF', 10)
     s2.alignment = al('center', 'center'); ws.row_dimensions[2].height = 18
 
@@ -1378,7 +1380,7 @@ def build_portada(wb):
     data = [
         ('Proyecto',           'La Calera II – CPF2'),
         ('Especialidades',     'Instrumentación & Control (IN) | Electricidad (EL)'),
-        ('Fuente plan',        '30.11.2026 – Plan de Suministros – La Calera II (301126).xlsx · Rev23'),
+        ('Fuente plan',        '30.11.2026 – Plan de Suministros – La Calera II (301126).xlsx · Rev24'),
         ('Versión tracker',    VERSION),
         ('Fecha generación',   TODAY.strftime('%d/%m/%Y')),
         ('RFSU objetivo',      RFSU.strftime('%d/%m/%Y')),
@@ -1506,6 +1508,13 @@ def build_cambios(wb):
          'ofertas en gestión (petición): EL 2 · IN 4. '
          'CRÍTICO: SIS NecOC 21/06 VENCIDA al 26/06 (AT cerrado 05/06, 143 d sin OC). '
          'Nueva sección "Pipeline agregado" en hoja CAMBIOS SEMANA.'),
+        ('31', 'REVISIÓN 24 (301126) – Equipos de potencia incorporados al análisis',
+         'Rev24: mismo Plan 301126. A pedido, se INCORPORAN al análisis crítico (hojas EL y DASHBOARD) tres paquetes de Electricidad '
+         'que ya estaban en el plan (contados en el agregado EL = 19 RIs) pero no se detallaban por ítem: '
+         'TRANSFORMADORES de potencia secos (EL-RI-001) + en aceite (EL-RI-008) adjudicados a C.A.T. (Cía. Argentina de Transformadores), OC 4509019082 (08/07/26), 89 d RI→OC; '
+         'GENERADOR DE EMERGENCIA (EL-RI-003) adjudicado a TCL, OC 4509156558 (24/11/26, reciente), 208 d RI→OC; '
+         'EQUIPAMIENTO DE MANIOBRA MT INTEMPERIE – seccionadores y reconectadores (accesorios de paro, EL-RI-002) adjudicado a Lago/ABB, OC 4509157051 y 4509157636 (30/11/26, reciente), 199 d RI→OC. '
+         'Los tres ya tienen OC colocada. Los KPIs agregados IN+EL (69/57/69/0) no cambian: estas RIs ya estaban contadas en el total de Electricidad.'),
         ('30', 'REVISIÓN 23 (301126) – acumulado 4 semanas (noviembre)',
          'Rev23: Plan 301126 (30/11/2026). Actualización de las 4 semanas de noviembre (09/11, 16/11, 23/11, 30/11). '
          'Comparación 231026 → 301126. OCs IN+EL 46 → 57 (+11): Instrumentación 34 → 40, Electricidad 12 → 17. '
@@ -1624,7 +1633,7 @@ def build_cambios(wb):
 
 # ── MAIN ────────────────────────────────────────────────────────────────────
 def main():
-    print(f'[1/7] Leyendo Plan 301126 (actual, Rev23): {os.path.basename(PLAN_FILE)}')
+    print(f'[1/7] Leyendo Plan 301126 (actual, Rev24): {os.path.basename(PLAN_FILE)}')
     sc_in, sc_el, in_items, el_items, crono_items = load_plan()
     print(f'      IN Preliminar: {len(in_items)} items | EL Preliminar: {len(el_items)} items')
     print(f'      IN Suministros Críticos: {len(sc_in)} | EL: {len(sc_el)}')
@@ -1651,6 +1660,34 @@ def main():
     print('[4/7] Generando hoja CAMBIOS SEMANA (evolución 231026 → 301126)...')
     sc_new_all = sc_in + sc_el
     build_cambios_semana(wb, sc_old, sc_new_all, trend)
+
+    # ── Rev24: incorporar al análisis los equipos de potencia que están en el plan
+    #    (hojas RFSU/REM/LD/crono) pero NO en la hoja "Suministros críticos".
+    #    Se agregan a sc_el (después de CAMBIOS SEMANA para no alterar la comparación
+    #    plan-vs-plan) y fluyen a DASHBOARD y a la hoja de detalle EL.
+    sc_el += [
+        {'esp':'EL','crit':'HITO 2','desc_sc':'Transformadores Secos y en Aceite (potencia)',
+         'ri_real':date(2026,4,10),'solped':date(2026,4,21),'recof':date(2026,4,30),
+         'at_cierre':None,'nec_oc':None,'oc_real_d':date(2026,7,8),'lt':89,
+         'oc_n':'4509019082','prov':'C.A.T. (Cía. Arg. de Transformadores)','kom':None,
+         'ent_oc':None,'nec_ent':None,
+         'status':'Adjudicado a C.A.T. (Cía. Argentina de Transformadores). OC 4509019082 (08/07/26). '
+                  'Secos EL-RI-001 + en aceite EL-RI-008. 89 d RI->OC. P0 ~251 kUSD. PL de trafos y modificaciones gestionadas con CAT.'},
+        {'esp':'EL','crit':'HITO 2','desc_sc':'Generador de Emergencia',
+         'ri_real':date(2026,4,30),'solped':date(2026,5,12),'recof':date(2026,6,18),
+         'at_cierre':None,'nec_oc':None,'oc_real_d':date(2026,11,24),'lt':208,
+         'oc_n':'4509156558','prov':'TCL','kom':None,
+         'ent_oc':None,'nec_ent':None,
+         'status':'Adjudicado a TCL. OC 4509156558 (24/11/26). Adjudicacion reciente (nov-26). 208 d RI->OC. P0 412 kUSD. RI EL-003.'},
+        {'esp':'EL','crit':'HITO 2','desc_sc':'Equipamiento de Maniobra MT - seccionadores y reconectadores (accesorios de paro)',
+         'ri_real':date(2026,5,15),'solped':date(2026,5,30),'recof':date(2026,7,2),
+         'at_cierre':None,'nec_oc':None,'oc_real_d':date(2026,11,30),'lt':199,
+         'oc_n':'4509157051 / 157636','prov':'Lago / ABB','kom':None,
+         'ent_oc':None,'nec_ent':None,
+         'status':'Equipamiento de maniobra MT intemperie (seccionadores y reconectadores para el paro). '
+                  'Adjudicado a Lago/ABB. OC 4509157051 y 4509157636 (30/11/26). Adjudicacion reciente. 199 d RI->OC. P0 228 kUSD. RI EL-002.'},
+    ]
+    print(f'      [Rev24] sc_el ampliado a {len(sc_el)} criticos EL (+3: transformadores/CAT, generador/TCL, maniobra MT seccion-reconect/Lago-ABB)')
 
     print('[5/7] Generando hoja CAMBIOS v3 (historial de versiones)...')
     build_cambios(wb)

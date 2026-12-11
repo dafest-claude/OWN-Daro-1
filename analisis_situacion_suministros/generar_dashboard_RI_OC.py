@@ -23,10 +23,10 @@ def _find_plan(tag):
     return hits[0] if hits else None
 PLAN_FILE     = _find_plan('301126')
 PLAN_FILE_OLD = _find_plan('231026')
-OUT_XLSX   = os.path.join(SCRIPT_DIR, 'Dashboard_RI_OC_IN_EL_LaCalera_II_Rev23_301126.xlsx')
+OUT_XLSX   = os.path.join(SCRIPT_DIR, 'Dashboard_RI_OC_IN_EL_LaCalera_II_Rev24_301126.xlsx')
 TODAY      = date(2026, 11, 30)
 RFSU       = date(2027, 2, 3)
-VERSION    = 'Rev23 · 301126'
+VERSION    = 'Rev24 · 301126'
 
 # ── Paleta gerencial ─────────────────────────────────────────────────────────
 C = {
@@ -117,6 +117,15 @@ CRITICOS = [
     ('EL','MONTO','Cables Eléctricos',
      date(2026,6,11), date(2026,7,1), date(2026,7,22), date(2026,8,4), date(2026,11,18), date(2026,8,23),
      '4509059424','Marlew','OC COLOCADA 4509059424 (23/08) a Marlew – 73 d RI→OC. Materiales ENTREGADOS. Rev.1 (5 km) a Marlew; Rev.2 (13 km) EMITIDA'),
+    ('EL','HITO 2','Transformadores de Potencia (secos y en aceite)',
+     date(2026,4,10), date(2026,4,21), date(2026,4,30), None, None, date(2026,7,8),
+     '4509019082','C.A.T.','OC COLOCADA 4509019082 (08/07) a C.A.T. (Cía. Argentina de Transformadores) – 89 d RI→OC. 2 RIs: secos (EL-RI-001) + en aceite (EL-RI-008). P0 ~251 kUSD. PL de trafos / modificaciones gestionadas con CAT'),
+    ('EL','HITO 2','Generador de Emergencia',
+     date(2026,4,30), date(2026,5,12), date(2026,6,18), None, None, date(2026,11,24),
+     '4509156558','TCL','OC COLOCADA 4509156558 (24/11) a TCL – 208 d RI→OC. Adjudicación reciente (nov-26). P0 412 kUSD. RI EL-003'),
+    ('EL','HITO 2','Equip. de Maniobra MT – seccionadores y reconectadores (accesorios de paro)',
+     date(2026,5,15), date(2026,5,30), date(2026,7,2), None, None, date(2026,11,30),
+     '4509157051 / …636','Lago / ABB','OC COLOCADA 4509157051 y …157636 (30/11) a Lago/ABB – 199 d RI→OC. Equipamiento de maniobra MT intemperie (seccionadores y reconectadores para el paro). Adjudicación reciente. P0 228 kUSD. RI EL-002'),
 ]
 
 # Demora promedio por segmento (cadena completa de los 3 adjudicados ABB)
@@ -148,7 +157,7 @@ def build_resumen(wb):
     ws.merge_cells('B3:M3')
     s = ws['B3']
     s.value = (f'Especialidades: Instrumentación (IN) y Electricidad (EL)   ·   '
-               f'Fuente: Plan 301126 (Rev23)   ·   Corte: 30/11/2026   ·   Evolución 4 sem (23/10→30/11)   ·   RFSU: 03/02/2027')
+               f'Fuente: Plan 301126 (Rev24)   ·   Corte: 30/11/2026   ·   Evolución 4 sem (23/10→30/11)   ·   RFSU: 03/02/2027')
     s.fill = F(C['azul_m']); s.font = ft(False, C['blanco'], 10)
     s.alignment = al('center'); ws.row_dimensions[3].height = 20
 
@@ -256,6 +265,12 @@ def build_resumen(wb):
          'Valvulas de control: adjudicadas a GE Oil & Gas (FE 9/2/27), OC en gestion; autorreguladoras con legajo en aprobacion (pendiente por cambio de HD). '
          'Cables Electricos: materiales de 1ra instancia entregados; Rev.1 (5 km) a Marlew y Rev.2 (13 km) EMITIDA. '
          'Cables Instrumentacion: materiales entregados; 2da instancia (29.000 m) en licitacion. Obra los requiere para diciembre-26.'),
+        ('[+]', 'NUEVO en análisis: Transformadores (CAT), Generador (TCL) y Equip. de Maniobra MT – los 3 con OC',
+         'Se incorporan al analisis critico EL tres paquetes de potencia que ya estaban en el plan (contados en el agregado de Electricidad) pero no se detallaban por item: '
+         'Transformadores de potencia secos + en aceite adjudicados a C.A.T. (OC 4509019082, 08/07); '
+         'Generador de emergencia a TCL (OC 4509156558, 24/11); '
+         'Equipamiento de maniobra MT – seccionadores y reconectadores (accesorios de paro) a Lago/ABB (OC 4509157051/…636, 30/11). '
+         'Los tres ya tienen OC colocada; generador y maniobra son adjudicaciones recientes de noviembre.'),
     ]
     for icon, titulo, texto in hallazgos:
         ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=2)
